@@ -18,9 +18,11 @@ jobs:
           name: voidfang-jar
           path: build/libs/*.jar
       - name: check library ids
+        shell: bash {0}
         run: |
           gradle -q dumpApi
-          for j in $(grep -iE 'geckolib-fabric|PlayerAnimationLib' cp.txt); do
-            unzip -p "$j" fabric.mod.json | grep -E '"id"|"version"'
-          done
-          javap -c -p -classpath "$(grep -i geckolib-fabric cp.txt)" $(unzip -Z1 "$(grep -i geckolib-fabric cp.txt)" | grep -E '^com/geckolib/(GeckoLib[A-Za-z]*|.*SpecialModelWrapperMixin|.*GeckolibItemSpecialRenderer.*)\.class$' | sed 's/\.class$//; s#/#.#g') | grep -E 'ldc.*String|Identifier' | head -30
+          G=$(grep -i geckolib-fabric cp.txt)
+          echo "MODJSON $(unzip -p "$G" fabric.mod.json | tr -d '\n' | head -c 300)"
+          unzip -Z1 "$G" | grep '\.class$' | grep -E '^com/geckolib/[^/]*\.class$|client/GeckoLib|SpecialModelWrapperMixin|GeckolibItemSpecialRenderer' | sed 's/\.class$//; s#/#.#g' > n.txt
+          javap -c -p -classpath "$G:$(tr '\n' ':' < cp.txt)" $(cat n.txt) | grep -E 'ldc.*String (geckolib|item)|Identifier\.' | sed 's/^/ID /'
+          true
