@@ -1,0 +1,1 @@
+{ "type": "minecraft:crafting_shaped", "pattern": ["  E", " N ", "S  "], "key": { "E": "minecraft:echo_shard", "N": "minecraft:netherite_ingot", "S": "minecraft:stick" }, "result": { "id": "voidfang:void_katana", "count": 1 } }
