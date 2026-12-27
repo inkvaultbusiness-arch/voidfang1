@@ -7,20 +7,22 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 
 public class VoidfangClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        Minecraft client = Minecraft.getInstance();
         KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.voidfang.ultimate",
                 InputConstants.KEY_R, KeyMapping.Category.register(Voidfang.id("main"))));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             while (key.consumeClick()) {
-                if (client.player != null && !Cutscene.active()) ClientPlayNetworking.send(new Net.Cast());
+                if (mc.player != null && !Cutscene.active()) ClientPlayNetworking.send(new Net.Cast());
             }
-            Cutscene.tick(client);
+            Cutscene.tick(mc);
         });
         ClientPlayNetworking.registerGlobalReceiver(Net.Play.TYPE, (payload, context) -> Cutscene.start(context.client(), payload.targetId()));
-        HudElementRegistry.addLast(Voidfang.id("cutscene"), (graphics, delta) ->
-                Overlay.draw(graphics, delta.getGameTimeDeltaPartialTick(false)));
+        HudElementRegistry.addLast(Voidfang.id("cutscene"), graphics ->
+                Overlay.draw(graphics, client.getDeltaTracker().getGameTimeDeltaPartialTick(false)));
     }
 }

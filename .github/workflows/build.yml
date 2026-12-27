@@ -17,3 +17,10 @@ jobs:
         with:
           name: voidfang-jar
           path: build/libs/*.jar
+      - name: check camera hook
+        run: |
+          for j in $(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*'); do
+            if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/Camera.class'; then
+              javap -p -classpath "$j" net.minecraft.client.Camera | grep -E 'alignWithEntity|setPosition|setRotation'; break
+            fi
+          done
