@@ -15,10 +15,10 @@ public final class Net {
     }
 
     /** Server tells the caster to play the cutscene. */
-    public record Play(int targetId) implements CustomPacketPayload {
+    public record Play(int casterId, int targetId) implements CustomPacketPayload {
         public static final Type<Play> TYPE = new Type<>(Voidfang.id("play"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Play> CODEC =
-                StreamCodec.composite(ByteBufCodecs.VAR_INT, Play::targetId, Play::new);
+                StreamCodec.composite(ByteBufCodecs.VAR_INT, Play::casterId, ByteBufCodecs.VAR_INT, Play::targetId, Play::new);
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 

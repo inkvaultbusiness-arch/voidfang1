@@ -12,16 +12,15 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
-      - run: bash probe.sh
       - run: gradle build --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: voidfang-jar
           path: build/libs/*.jar
-      - name: check camera hook
+      - name: check library ids
         run: |
-          for j in $(find ~/.gradle .gradle -name '*.jar' -path '*minecraft*'); do
-            if unzip -l "$j" 2>/dev/null | grep -q 'net/minecraft/client/Camera.class'; then
-              javap -p -classpath "$j" net.minecraft.client.Camera | grep -E 'alignWithEntity|setPosition|setRotation'; break
-            fi
+          gradle -q dumpApi
+          for j in $(grep -iE 'geckolib-fabric|PlayerAnimationLib' cp.txt); do
+            unzip -p "$j" fabric.mod.json | grep -E '"id"|"version"'
           done
+          javap -c -p -classpath "$(grep -i geckolib-fabric cp.txt)" $(unzip -Z1 "$(grep -i geckolib-fabric cp.txt)" | grep -E '^com/geckolib/(GeckoLib[A-Za-z]*|.*SpecialModelWrapperMixin|.*GeckolibItemSpecialRenderer.*)\.class$' | sed 's/\.class$//; s#/#.#g') | grep -E 'ldc.*String|Identifier' | head -30

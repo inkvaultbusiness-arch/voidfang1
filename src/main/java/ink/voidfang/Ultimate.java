@@ -2,6 +2,8 @@ package ink.voidfang;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import com.geckolib.animatable.GeoItem;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -40,8 +42,14 @@ public final class Ultimate {
             while (it.hasNext()) {
                 Map.Entry<UUID, Run> e = it.next();
                 ServerPlayer p = server.getPlayerList().getPlayer(e.getKey());
-                if (p == null || !p.isAlive() || tick(p, e.getValue())) it.remove();
+                if (p == null || !p.isAlive() || tick(p, e.getValue())) {
+                    for (ServerLevel level : server.getAllLevels()) SpiritBlades.clear(level, e.getKey());
+                    it.remove();
+                }
             }
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            for (ServerLevel level : server.getAllLevels()) RUNS.keySet().forEach(id -> SpiritBlades.clear(level, id));
         });
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> { RUNS.clear(); READY_AT.clear(); });
     }
@@ -72,7 +80,11 @@ public final class Ultimate {
         READY_AT.put(p.getUUID(), now + COOLDOWN);
         p.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, LENGTH, 4, false, false));
         best.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DETONATE, 9, false, false));
-        ServerPlayNetworking.send(p, new Net.Play(best.getId()));
+        Net.Play play = new Net.Play(p.getId(), best.getId());
+        ServerPlayNetworking.send(p, play);
+        for (ServerPlayer other : PlayerLookup.tracking(p)) if (other != p) ServerPlayNetworking.send(other, play);
+        KatanaItem katana = (KatanaItem) Voidfang.KATANA;
+        katana.triggerAnim(p, GeoItem.getOrAssignId(p.getMainHandItem(), level), "main", "ult");
     }
 
     private static boolean tick(ServerPlayer p, Run r) {
@@ -102,6 +114,14 @@ public final class Ultimate {
             spawn(level, ParticleTypes.SWEEP_ATTACK, foe, 2, 0.6, 0);
             level.playSound(null, foe.x, foe.y, foe.z, SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 2f, 0.6f + (t - 70) * 0.015f);
         }
+        if (t >= 70 && t < 118 && t % 8 == 0) {   // a ring of phantom blades forms one by one
+            double a = (t - 70) / 8 * Math.PI / 3;
+            SpiritBlades.summon(level, p.getUUID(), "ring", r.pos.add(Math.cos(a) * 4, 3.5, Math.sin(a) * 4), 2.5f);
+        }
+        if (t == 112) SpiritBlades.summon(level, p.getUUID(), "giant", r.pos.add(0, 20, 0), 12f);
+        if (t == 130) SpiritBlades.plunge(level, p.getUUID(), "ring", foe);
+        if (t == 144) SpiritBlades.plunge(level, p.getUUID(), "giant", r.pos.add(0, 6, 0));
+        if (t == 170) SpiritBlades.clear(level, p.getUUID());
         if (t >= 122 && t < DETONATE) spawn(level, ParticleTypes.SQUID_INK, foe, 6, 1.5, 0);
         if (t == DETONATE) {
             spawn(level, ParticleTypes.EXPLOSION_EMITTER, foe, 3, 1.0, 0);

@@ -58,8 +58,8 @@ public final class Cutscene {
             pos = orbit(foe, facing + cut * 2.4 + (t % 8) * 0.03, 5.5 - (t % 8) * 0.12, cut % 2 == 0 ? 2.0 : -0.4);
             look = foe;
         } else if (t < 150) {    // calm before the blast
-            pos = orbit(me, facing + 0.45, 3.2 - (t - 122) * 0.02, 0.1);
-            look = me.add(flat.scale(2));
+            pos = orbit(foe, facing + 0.5, 16 - (t - 122) * 0.1, 0.5);   // low wide shot of the giant blade
+            look = foe.add(0, 7 - (t > 144 ? (t - 144) : 0), 0);
         } else {                 // pull far back with a decaying shake
             double shake = Math.max(0, 1 - (t - 150) / 25.0) * 0.6;
             pos = orbit(foe, facing + Math.PI - 0.6, 8 + ease((t - 150) / 30f) * 8, 4)

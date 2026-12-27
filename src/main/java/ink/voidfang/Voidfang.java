@@ -22,7 +22,7 @@ public class Voidfang implements ModInitializer {
     public void onInitialize() {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id("void_katana"));
         KATANA = Registry.register(BuiltInRegistries.ITEM, key,
-                new Item(new Item.Properties().setId(key).sword(ToolMaterial.NETHERITE, 4f, -2.2f).fireResistant()));
+                new KatanaItem(new Item.Properties().setId(key).sword(ToolMaterial.NETHERITE, 4f, -2.2f).fireResistant()));
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT).register(out -> out.accept(KATANA));
         Net.register();
         Ultimate.register();
